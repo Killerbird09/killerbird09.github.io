@@ -289,8 +289,8 @@ nav button[aria-current="page"]::after{background:var(--violet)}
 <script>
 // Saves everything on this phone, so the app works without any account.
 (() => {
-  const KEY = "dateapp-data";
-  const SEED = {"cats":{"activity":{"color":1,"name":"Activity","order":20},"breakfast":{"color":0,"name":"Breakfast","order":10},"dinner":{"color":4,"name":"Dinner","order":50},"lounging":{"color":3,"name":"Lounging","order":40},"lunch":{"color":2,"name":"Lunch","order":30},"sweet":{"color":5,"name":"Sweet treat","order":60}},"ideas":{"a1":{"at":1,"cat":"activity","cost":"cheap","place":"out","text":"Mini golf, loser buys dessert"},"a2":{"at":2,"cat":"activity","cost":"cheap","place":"out","text":"Bowling with silly names on the scoreboard"},"a3":{"at":3,"cat":"activity","cost":"cheap","place":"out","text":"Thrift store challenge: $10 outfit for each other"},"a4":{"at":4,"cat":"activity","cost":"free","place":"out","text":"Photo scavenger hunt around town"},"a5":{"at":5,"cat":"activity","cost":"cheap","place":"out","text":"Go ice skating"},"a6":{"at":6,"cat":"activity","cost":"fancy","place":"out","text":"Paint pottery and trade pieces after"},"a7":{"at":7,"cat":"activity","cost":"free","place":"out","text":"Walk a trail you've never tried"},"a8":{"at":8,"cat":"activity","cost":"free","text":"Teach each other a dance routine and film the final take"},"a9":{"at":9,"cat":"activity","cost":"cheap","place":"out","text":"Bookstore: choose a book for each other"},"b1":{"at":1,"cat":"breakfast","cost":"cheap","place":"in","text":"Pancake bar at home with every topping you can find"},"b10":{"at":10,"cat":"breakfast","cost":"fancy","place":"out","text":"Brunch somewhere you'd save for a special day"},"b2":{"at":2,"cat":"breakfast","cost":"cheap","place":"out","text":"Find a diner neither of you has been to"},"b3":{"at":3,"cat":"breakfast","cost":"cheap","place":"out","text":"Donut run: pick each other's flavor"},"b4":{"at":4,"cat":"breakfast","cost":"cheap","place":"out","text":"Hot chocolate and pastries from a local bakery"},"b5":{"at":5,"cat":"breakfast","cost":"cheap","place":"in","text":"Make waffles in your pajamas"},"b9":{"at":9,"cat":"breakfast","cost":"free","place":"in","text":"Cook whatever is already in the kitchen"},"d1":{"at":1,"cat":"dinner","cost":"cheap","place":"in","text":"Cook a brand new recipe together"},"d2":{"at":2,"cat":"dinner","cost":"cheap","place":"in","text":"Breakfast for dinner"},"d3":{"at":3,"cat":"dinner","cost":"fancy","place":"out","text":"Dress up for a fancy night out"},"d4":{"at":4,"cat":"dinner","cost":"cheap","place":"in","text":"Fast food on real plates by candlelight"},"d5":{"at":5,"cat":"dinner","cost":"cheap","place":"in","text":"Cooking contest with 3 mystery ingredients"},"d6":{"at":6,"cat":"dinner","cost":"fancy","place":"out","text":"Sushi night"},"d7":{"at":7,"cat":"dinner","cost":"cheap","place":"out","text":"Find the best burger and fries in town"},"d8":{"at":8,"cat":"dinner","cost":"cheap","place":"in","text":"Make pasta from scratch"},"d9":{"at":9,"cat":"dinner","cost":"free","place":"in","text":"Pantry challenge: dinner from what you already have"},"l1":{"at":1,"cat":"lunch","cost":"cheap","place":"out","text":"Taco crawl: one taco at three different spots"},"l10":{"at":10,"cat":"lunch","cost":"fancy","place":"out","text":"Sit-down lunch at a place you've been wanting to try"},"l2":{"at":2,"cat":"lunch","cost":"cheap","place":"out","text":"Grocery store picnic with a $15 limit"},"l3":{"at":3,"cat":"lunch","cost":"cheap","place":"out","text":"Order for each other, no vetoes"},"l4":{"at":4,"cat":"lunch","cost":"cheap","place":"in","text":"Homemade pizza, each of you tops half"},"l5":{"at":5,"cat":"lunch","cost":"cheap","place":"out","text":"Try a cuisine neither of you has had"},"l6":{"at":6,"cat":"lunch","cost":"cheap","place":"out","text":"Hunt down a food truck"},"l7":{"at":7,"cat":"lunch","cost":"cheap","place":"in","text":"Grilled cheese and tomato soup at home"},"l8":{"at":8,"cat":"lunch","cost":"cheap","place":"out","text":"Ramen or pho to warm up"},"l9":{"at":9,"cat":"lunch","cost":"free","place":"in","text":"Fridge raid: make lunch from leftovers"},"o1":{"at":1,"cat":"lounging","cost":"free","place":"in","text":"Blanket fort movie marathon"},"o2":{"at":2,"cat":"lounging","cost":"free","place":"in","text":"Build a playlist together, trading one song at a time"},"o3":{"at":3,"cat":"lounging","cost":"free","place":"in","text":"Puzzle and snacks"},"o4":{"at":4,"cat":"lounging","cost":"free","place":"in","text":"Board game tournament, best of three"},"o5":{"at":5,"cat":"lounging","cost":"free","place":"in","text":"Play a co-op video game"},"o6":{"at":6,"cat":"lounging","cost":"free","place":"in","text":"Make vision boards for the new year"},"o7":{"at":7,"cat":"lounging","cost":"free","place":"in","text":"Draw each other's portraits, no peeking"},"o8":{"at":8,"cat":"lounging","cost":"free","place":"in","text":"Watch each other's childhood favorite movie"},"q1":{"at":1,"cat":"quest","text":"Take a silly selfie together"},"q10":{"at":10,"cat":"quest","text":"Write each other a tiny note to open later"},"q11":{"at":11,"cat":"quest","text":"No phones for one whole activity"},"q12":{"at":12,"cat":"quest","text":"Invent a secret handshake"},"q13":{"at":13,"cat":"quest","text":"Dance to one song wherever you are"},"q14":{"at":14,"cat":"quest","text":"Take a photo of something that reminds you of each other"},"q2":{"at":2,"cat":"quest","text":"Give each other three compliments"},"q3":{"at":3,"cat":"quest","text":"Learn one new thing about each other"},"q4":{"at":4,"cat":"quest","text":"Hold hands for the whole next stop"},"q5":{"at":5,"cat":"quest","text":"The other person picks the next song"},"q6":{"at":6,"cat":"quest","text":"Spot something in each other's favorite color"},"q7":{"at":7,"cat":"quest","text":"Talk in a silly accent for five minutes"},"q8":{"at":8,"cat":"quest","text":"Rate everything like food critics"},"q9":{"at":9,"cat":"quest","text":"Recreate your first photo together"},"s1":{"at":1,"cat":"sweet","cost":"cheap","text":"Ice cream taste test, rate every flavor"},"s2":{"at":2,"cat":"sweet","cost":"cheap","place":"in","text":"Bake and decorate cookies"},"s3":{"at":3,"cat":"sweet","cost":"cheap","text":"Make s'mores"},"s4":{"at":4,"cat":"sweet","cost":"cheap","place":"out","text":"Dessert from a place you've never tried"},"s5":{"at":5,"cat":"sweet","cost":"cheap","place":"out","text":"Cocoa and a drive to see holiday lights"},"s6":{"at":6,"cat":"sweet","cost":"cheap","place":"out","text":"Candy store: fill a bag for each other"},"s7":{"at":7,"cat":"sweet","cost":"cheap","place":"out","text":"One milkshake, two straws"},"s8":{"at":8,"cat":"sweet","cost":"cheap","place":"in","text":"Cupcake decorating contest"},"s9":{"at":9,"cat":"sweet","cost":"free","place":"in","text":"Make dessert from what's in the cupboard"},"k1":{"cat":"question","text":"What's your favorite memory of us so far?","at":1},"k2":{"cat":"question","text":"What was your first impression of me?","at":2},"k3":{"cat":"question","text":"What's something small I do that makes you smile?","at":3},"k4":{"cat":"question","text":"If we could go anywhere tomorrow, where would we go?","at":4},"k5":{"cat":"question","text":"What song makes you think of us?","at":5},"k6":{"cat":"question","text":"What does your perfect lazy day look like?","at":6},"k7":{"cat":"question","text":"What's something you've always wanted to try together?","at":7},"k8":{"cat":"question","text":"What was the best part of your week?","at":8},"k9":{"cat":"question","text":"What food could you eat every day and never get sick of?","at":9},"k10":{"cat":"question","text":"When did you know you liked me?","at":10},"k11":{"cat":"question","text":"What's something you're proud of that you don't talk about much?","at":11},"k12":{"cat":"question","text":"What did you want to be when you were little?","at":12},"k13":{"cat":"question","text":"If we started a tradition, what should it be?","at":13},"k14":{"cat":"question","text":"What makes you feel most cared for?","at":14},"k15":{"cat":"question","text":"What's the funniest thing that's happened to us?","at":15},"k16":{"cat":"question","text":"If you could relive one day, which would it be?","at":16},"k17":{"cat":"question","text":"What movie could you watch over and over?","at":17},"k18":{"cat":"question","text":"What's one thing you want us to do in the next year?","at":18},"k19":{"cat":"question","text":"What's something you've learned about yourself lately?","at":19},"k20":{"cat":"question","text":"If we had a pet together, what would it be and what would we name it?","at":20},"k21":{"cat":"question","text":"What place feels most like home to you?","at":21},"k22":{"cat":"question","text":"What's your favorite thing about how we are together?","at":22},"k23":{"cat":"question","text":"What completely unnecessary thing would your dream house have?","at":23},"k24":{"cat":"question","text":"If our story was a movie, what would it be called?","at":24},"k25":{"cat":"question","text":"What superpower would you pick, and what would you do with it first?","at":25},"k26":{"cat":"question","text":"What's a childhood memory you love?","at":26},"k27":{"cat":"question","text":"What can I do to make a hard day better?","at":27},"k28":{"cat":"question","text":"Which of us would last longer in a zombie apocalypse, and why?","at":28},"k29":{"cat":"question","text":"What are you most looking forward to with us?","at":29},"k30":{"cat":"question","text":"What's the best gift you've ever been given?","at":30}},"state":{},"journal":{}};
+  const KEY = "dateapp-blank-data";
+  const SEED = {"cats":{"activity":{"color":1,"name":"Activity","order":20},"breakfast":{"color":0,"name":"Breakfast","order":10},"dinner":{"color":4,"name":"Dinner","order":50},"lounging":{"color":3,"name":"Lounging","order":40},"lunch":{"color":2,"name":"Lunch","order":30},"sweet":{"color":5,"name":"Sweet treat","order":60}},"ideas":{},"state":{},"journal":{}};
   const metadata = { fromCache: false };
   const copy = v => JSON.parse(JSON.stringify(v));
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -354,7 +354,7 @@ nav button[aria-current="page"]::after{background:var(--violet)}
   // Photos are too big for localStorage, so they go in IndexedDB
   let opened;
   const base = () => opened || (opened = new Promise((done, fail) => {
-    const request = indexedDB.open("dateapp", 1);
+    const request = indexedDB.open("dateapp-blank", 1);
     request.onupgradeneeded = () => request.result.createObjectStore("photos");
     request.onsuccess = () => done(request.result);
     request.onerror = () => { opened = null; fail(request.error); };
@@ -413,7 +413,7 @@ nav button[aria-current="page"]::after{background:var(--violet)}
         if (String(url).startsWith("data:image/")) await putPhoto(id, await (await fetch(url)).blob());
       }
       localStorage.setItem(KEY, JSON.stringify(file.data));
-      for (const k of ["a2-cache", "a2-state", "a2-next", "a2-asked", "a2-asking"]) localStorage.removeItem(k);
+      for (const k of ["b2-cache", "b2-state", "b2-next", "b2-asked", "b2-asking"]) localStorage.removeItem(k);
     }
   };
   window.claude = { use: async name => name === "db" ? db : name === "assets" ? assets : null };
@@ -464,15 +464,15 @@ const local = {
 const cleanDay = d => ({ plan: { ...(d && d.plan) }, locked: [...((d && d.locked) || [])] });
 const stable = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
 
-const cache = local.get("a2-cache", { cats: [], ideas: [] });
+const cache = local.get("b2-cache", { cats: [], ideas: [] });
 const S = {
   cats: cache.cats, ideas: cache.ideas, journal: [],
-  today: cleanDay(local.get("a2-state", { plan: local.get("a2-plan", {}) })),
-  next: local.get("a2-next", null),
-  off: local.get("a2-off", []),
-  costs: local.get("a2-costs", COSTS.map(c => c[0])),
-  places: local.get("a2-places", PLACES.map(p => p[0])),
-  quick: local.get("a2-quick", null),
+  today: cleanDay(local.get("b2-state", { plan: local.get("b2-plan", {}) })),
+  next: local.get("b2-next", null),
+  off: local.get("b2-off", []),
+  costs: local.get("b2-costs", COSTS.map(c => c[0])),
+  places: local.get("b2-places", PLACES.map(p => p[0])),
+  quick: local.get("b2-quick", null),
   tab: "plan", ideaCat: null
 };
 
@@ -513,7 +513,7 @@ async function save(work) {
 
 // Today's plan is saved one write at a time
 let dirty = false, writing = false;
-function changed() { local.set("a2-state", S.today); dirty = true; flush(); }
+function changed() { local.set("b2-state", S.today); dirty = true; flush(); }
 async function flush() {
   if (writing || !ready || !dirty) return;
   writing = true;
@@ -611,7 +611,7 @@ function filterChips(box, list, key) {
     return el("button", { type: "button", className: "chip", textContent: label, "aria-pressed": String(on), onclick: () => {
       if (on && S[key].length === 1) { toast("Keep at least one on"); return; }
       S[key] = on ? without(S[key], value) : [...S[key], value];
-      local.set("a2-" + key, S[key]);
+      local.set("b2-" + key, S[key]);
       renderPlan();
       renderQuick(false);
     } });
@@ -624,7 +624,7 @@ function renderPlan(spinning = []) {
     const on = !S.off.includes(c.id);
     return el("button", { type: "button", className: "chip", textContent: c.name, "aria-pressed": String(on), onclick: () => {
       S.off = on ? [...S.off, c.id] : without(S.off, c.id);
-      local.set("a2-off", S.off);
+      local.set("b2-off", S.off);
       renderPlan();
     } });
   }));
@@ -727,7 +727,7 @@ function renderCount() {
 async function setNext(day) {
   if (!ready) { toast("Still connecting. Try again in a moment."); return; }
   S.next = day;
-  local.set("a2-next", day);
+  local.set("b2-next", day);
   renderCount();
   $("date-form").hidden = true;
   await save(() => day ? db.doc("state/next").set({ date: day }) : db.doc("state/next").delete());
@@ -740,7 +740,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) rend
 function pick(catId) {
   const previous = S.quick && S.quick.cat === catId ? S.quick.idea : null;
   S.quick = { cat: catId, idea: draw(catId, previous) };
-  local.set("a2-quick", S.quick);
+  local.set("b2-quick", S.quick);
   renderQuick(true);
   $("main").scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
 }
@@ -888,8 +888,8 @@ function renderJournal() {
 }
 
 /* ---------- questions ---------- */
-let asked = local.get("a2-asked", []);
-let asking = local.get("a2-asking", null);
+let asked = local.get("b2-asked", []);
+let asking = local.get("b2-asking", null);
 
 function nextQuestion() {
   const all = ideasIn("question");
@@ -899,8 +899,8 @@ function nextQuestion() {
   if (!pool.length) { asked = []; pool = all.length > 1 ? all.filter(q => q.id !== asking) : all; }
   asking = pool[Math.floor(Math.random() * pool.length)].id;
   asked.push(asking);
-  local.set("a2-asked", asked);
-  local.set("a2-asking", asking);
+  local.set("b2-asked", asked);
+  local.set("b2-asking", asking);
   renderQuestions();
   const card = $("q-card");
   card.classList.remove("landed");
@@ -1120,7 +1120,7 @@ async function connect() {
       if (snap.empty && snap.metadata.fromCache) return;
       S[name] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
       S.cats.sort((a, b) => (a.order || 0) - (b.order || 0));
-      local.set("a2-cache", { cats: S.cats, ideas: S.ideas });
+      local.set("b2-cache", { cats: S.cats, ideas: S.ideas });
       if (!snap.metadata.fromCache) loaded[name] = true;
       check();
       renderAll();
@@ -1132,7 +1132,7 @@ async function connect() {
       const incoming = cleanDay(snap.data());
       if (stable(incoming) !== stable(S.today)) {
         S.today = incoming;
-        local.set("a2-state", S.today);
+        local.set("b2-state", S.today);
         renderPlan();
       }
     }
@@ -1142,7 +1142,7 @@ async function connect() {
   db.doc("state/next").onSnapshot(snap => {
     if (!snap.exists && snap.metadata.fromCache) return;
     S.next = snap.exists ? snap.data().date : null;
-    local.set("a2-next", S.next);
+    local.set("b2-next", S.next);
     renderCount();
   }, lost);
   db.collection("journal").onSnapshot(snap => {

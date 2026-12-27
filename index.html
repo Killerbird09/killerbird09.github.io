@@ -8,25 +8,74 @@
 <meta name="theme-color" content="#221e36">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Date planner">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Catamaran:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
 /* Midnight indigo, soft rounded panels, peach-to-violet gradient */
-:root{color-scheme:dark;--bg:#221e36;--panel:#2c2745;--raise:#38315a;--line:#474070;--text:#f7f4ff;--muted:#9f99c0;--violet:#7c5cff;--pink:#ff9fbd;
---grad:linear-gradient(165deg,#ffb3a7 0%,#e184c9 30%,#8b5cf6 68%,#4f35c0 100%)}
+:root{--grad:linear-gradient(165deg,var(--g1) 0%,var(--g2) 30%,var(--g3) 68%,var(--g4) 100%)}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{display:flex;flex-direction:column;overflow:hidden;background:var(--bg);color:var(--text);font:500 16px/1.4 Catamaran,system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none;padding:0;touch-action:manipulation}
 button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+:focus-visible{outline:3px solid var(--mark);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<script>
+/* ---------- themes: the same design in different colors ---------- */
+// dark and light are: background, panel, raised, line, text, muted text, buttons, highlights
+const THEMES = {
+  indigo: { name: "Indigo", grad: "#ffb3a7 #e184c9 #8b5cf6 #4f35c0",
+    cats: "#ffb3a1,#e06cb8 #ff9ccc,#8f5cf5 #c79bff,#6a4cf0 #9d8cff,#4a40cc #ffc2b0,#a056e0 #f48fd0,#6438c8",
+    dark: "#221e36 #2c2745 #38315a #474070 #f7f4ff #9f99c0 #7c5cff #ff9fbd",
+    light: "#f4f2fc #ffffff #ebe7fa #d8d2ef #221e36 #67618a #6c4cf0 #bd3473" },
+  rose: { name: "Rose", grad: "#ffc3b0 #ff85a8 #dc3d76 #922257",
+    cats: "#ffb7a8,#ec5f86 #ff9db8,#c9366f #f78fd0,#a9358f #ff8c94,#b8295a #ffc2a8,#e0607a #e58ac0,#7f2a6b",
+    dark: "#2a1822 #38202e #48293b #63394f #fff4f8 #c9a0b3 #d93d74 #ffb0c8",
+    light: "#fdf1f5 #ffffff #fbe3ec #f0cbd9 #3a1828 #85546b #c92c64 #b8255a" },
+  ocean: { name: "Ocean", grad: "#74d6cc #35a9d6 #2673c4 #233f94",
+    cats: "#6fd6cf,#2a8fc0 #57c2ee,#2a64c8 #8fb0ff,#4a56c8 #5a9be0,#27408f #7fdcb8,#238a9a #6cc6d8,#3b4fa6",
+    dark: "#10222f #172e3f #1f3c51 #2f546f #effaff #94b8cc #1579b8 #7fe3e0",
+    light: "#eef7fb #ffffff #dfeff7 #c2dcea #10222f #4a6c80 #0f6fae #0b7580" },
+  forest: { name: "Forest", grad: "#bfcf74 #63b37b #2b8564 #1a514a",
+    cats: "#c4d374,#5f8d3d #8fd39a,#2a7d59 #6cc4a8,#1f6f68 #5fae7a,#23543f #dcc376,#7f7f32 #7fc5b0,#356b52",
+    dark: "#15231c #1d3027 #273f33 #395948 #f2fbf5 #9bbca9 #277e55 #b5e48c",
+    light: "#f1f7f2 #ffffff #e3f0e6 #c8ddcd #15231c #4f6d5a #227049 #266f38" },
+  sunset: { name: "Sunset", grad: "#ffc570 #fb8d62 #e24f62 #8c3170",
+    cats: "#ffc778,#e86c3c #ffab7a,#d9475f #f78a8a,#a53a7c #c978a8,#6c3a86 #ffd27a,#d85f22 #ff9472,#b23b4f",
+    dark: "#2b1c18 #392520 #4a302a #694439 #fff6f1 #ccaa9e #c25318 #ffc46b",
+    light: "#fdf4ee #ffffff #fae7da #ecd0bd #3a2219 #84604f #b84c15 #a4500c" },
+  classic: { name: "Classic", grad: "#4aa3ff #2484ef #0a6cdb #084f9f",
+    cats: "#4aa3ff,#0a6fe0 #6c96ee,#2f5fc4 #63a8d8,#24688f #8490f0,#4a4fc0 #52ace4,#1270b8 #8c9bae,#4b586c",
+    dark: "#000000 #1c1c1e #2c2c2e #434347 #ffffff #a1a1a8 #0a6fe0 #5aabff",
+    light: "#f2f2f7 #ffffff #e8e8ee #d2d2d8 #111113 #626269 #0066d6 #0060c8" }
+};
+const look = (() => { try { return JSON.parse(localStorage.getItem("dp-look")) || {}; } catch { return {}; } })();
+if (!Object.hasOwn(THEMES, look.theme)) look.theme = "indigo";
+if (!["light", "dark", "auto"].includes(look.mode)) look.mode = "dark";
+const phoneLight = matchMedia("(prefers-color-scheme: light)");
+function applyLook() {
+  const theme = THEMES[look.theme], root = document.documentElement;
+  const mode = look.mode === "auto" ? (phoneLight.matches ? "light" : "dark") : look.mode;
+  const set = (name, value) => root.style.setProperty("--" + name, value);
+  const [bg, panel, raise, line, text, muted, accent, mark] = theme[mode].split(" ");
+  Object.entries({ bg, panel, raise, line, text, muted, accent, mark, glow: accent + "55" }).forEach(([k, v]) => set(k, v));
+  const grad = theme.grad.split(" ");
+  grad.forEach((v, i) => set("g" + (i + 1), v));
+  set("ink", grad[3]);
+  theme.cats.split(" ").forEach((pair, i) => set("c" + i, `linear-gradient(150deg,${pair})`));
+  root.style.colorScheme = mode;
+  const bar = document.querySelector('meta[name="theme-color"]');
+  if (bar) bar.content = bg;
+}
+applyLook();
+phoneLight.addEventListener("change", applyLook);
+</script>
 </head>
 <body>
 
@@ -42,9 +91,9 @@ h2{margin:0 2px -2px;font-size:21px;font-weight:700}
 .panel{background:var(--panel);border-radius:28px;padding:16px;display:flex;flex-direction:column;gap:12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{min-height:40px;padding:0 15px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted);font-weight:700;font-size:14px}
-.chip[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.chip[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .chip.mini{min-height:36px;padding:0 13px;font-size:13px}
-.go{align-self:center;min-height:54px;padding:0 30px;border-radius:99px;background:var(--violet);color:#fff;font-weight:800;font-size:16px;box-shadow:0 10px 24px rgba(124,92,255,.35);margin:4px 0}
+.go{align-self:center;min-height:54px;padding:0 30px;border-radius:99px;background:var(--accent);color:#fff;font-weight:800;font-size:16px;box-shadow:0 10px 24px var(--glow);margin:4px 0}
 .go::after{content:"›››";margin-left:14px;letter-spacing:-1px;font-size:20px;opacity:.65}
 .go:active:not(:disabled){transform:scale(.97)}
 .ghost{align-self:center;min-height:46px;padding:0 24px;border-radius:99px;border:1.5px solid var(--line);font-weight:700}
@@ -55,21 +104,21 @@ textarea.field{border-radius:24px;resize:vertical}
 form{display:flex;gap:8px;margin:0}
 form.panel{gap:12px}
 </style>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop stop-color="#ffb3a7"/><stop offset=".5" stop-color="#e184c9"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><linearGradient id="grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24"><stop style="stop-color:var(--mark)"/><stop offset=".5" style="stop-color:var(--g2)"/><stop offset="1" style="stop-color:var(--accent)"/></linearGradient></svg>
 <main id="main">
 <p id="status" role="status">Loading your ideas…</p>
 
 <style>
 .row{display:flex;align-items:center;gap:13px;width:100%;padding:11px 14px 11px 11px;border-radius:99px;background:var(--panel);text-align:left}
-.row .orb{width:44px;height:44px;background:var(--raise);color:var(--pink)}
+.row .orb{width:44px;height:44px;background:var(--raise);color:var(--mark)}
 .row b,.row small{display:block;line-height:1.3}
 .row small{color:var(--muted);font-size:13px}
 #filter-toggle[aria-expanded="true"] .chev{transform:rotate(90deg)}
 .chev{color:var(--muted);display:flex;transition:transform .2s}
-.count{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:32px;background:var(--grad);color:#fff;text-shadow:0 1px 8px rgba(40,20,90,.35)}
-.count strong{font-size:52px;line-height:1;font-weight:800}
+.count{display:flex;align-items:center;gap:10px;padding:14px;border-radius:32px;background:var(--grad);color:#fff;text-shadow:0 1px 8px rgba(20,10,40,.35)}
+.count strong{font-size:44px;line-height:1;font-weight:800}
 .count b,.count small{display:block;line-height:1.3}
-.pill{flex:none;min-height:40px;padding:0 15px;border-radius:99px;background:#fff;color:#4f35c0;font-weight:800;font-size:14px;text-shadow:none}
+.pill{flex:none;min-height:40px;padding:0 12px;border-radius:99px;background:#fff;color:var(--ink);font-weight:800;font-size:14px;text-shadow:none}
 #date-form{flex-direction:row;flex-wrap:wrap}
 #date-input{flex:1 1 100%}
 .stack{display:flex;flex-direction:column;gap:10px}
@@ -78,28 +127,31 @@ form.panel{gap:12px}
 .card-main{flex:1;min-width:0}
 .card-cat{color:var(--muted);font-weight:800;font-size:11px;letter-spacing:.09em;text-transform:uppercase}
 .card-idea{margin:2px 0 0;font-weight:700;font-size:17px;line-height:1.3;min-height:2.6em;display:flex;align-items:center;overflow-wrap:anywhere}
-.blank .card-idea{font-size:30px;font-weight:800;color:var(--pink)}
+.blank .card-idea{font-size:30px;font-weight:800;color:var(--mark)}
 .blank.empty .card-idea{font-size:14px;font-weight:500;color:var(--muted)}
 .actions{flex:none;display:flex;flex-direction:column;gap:7px}
 .round{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;color:var(--muted)}
 .round:active svg{transform:scale(.85)}
-.lock[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
-.locked{box-shadow:inset 0 0 0 2px var(--violet)}
+.lock[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.locked{box-shadow:inset 0 0 0 2px var(--accent)}
 .quest{border:2px solid transparent;background:linear-gradient(var(--panel),var(--panel)) padding-box,var(--grad) border-box}
 .hero{display:grid;grid-template-columns:48px 1fr auto;grid-template-areas:"orb . act" "main main main";row-gap:22px;padding:20px;border-radius:34px;background:var(--grad)}
 .hero .orb{grid-area:orb;background:rgba(255,255,255,.25)}
 .hero .card-main{grid-area:main}
 .hero .actions{grid-area:act}
-.hero .round{width:44px;height:44px;background:#fff;border-color:#fff;color:#4f35c0}
+.hero .round{width:44px;height:44px;background:#fff;border-color:#fff;color:var(--ink)}
 .hero .card-cat{color:#fff}
-.hero .card-idea{font-size:26px;font-weight:800;line-height:1.2;color:#fff;text-shadow:0 1px 10px rgba(40,20,90,.4)}
+.hero .card-idea{font-size:26px;font-weight:800;line-height:1.2;color:#fff;text-shadow:0 1px 10px rgba(20,10,40,.4)}
 .spinning .card-idea{opacity:.55}
 .landed{animation:land .35s ease-out}
 @keyframes land{40%{transform:scale(1.03)}}
 #copy-fallback{min-height:160px;border-radius:24px;padding:14px;border:1.5px solid var(--line);background:var(--panel)}
 </style>
 <section class="view" id="view-plan">
-  <div id="count"></div>
+  <div class="top">
+    <div id="count"></div>
+    <button type="button" class="round gear" id="settings-open" aria-label="Settings" data-icon="gear"></button>
+  </div>
   <form class="panel" id="date-form" hidden>
     <span class="label" style="flex:1 1 100%">When is the next date?</span>
     <input type="date" class="field" id="date-input" aria-label="Next date">
@@ -107,15 +159,15 @@ form.panel{gap:12px}
     <button type="button" class="small" id="date-clear">Remove date</button>
   </form>
 
-  <h2>Today includes</h2>
-  <div class="chips" id="plan-chips"></div>
   <button type="button" class="row" id="filter-toggle" aria-expanded="false">
     <span class="orb" data-icon="sliders"></span>
-    <span class="grow"><b>Filters</b><small id="filter-summary">Any budget, in or out</small></span>
+    <span class="grow"><b>Filters</b><small id="filter-summary">Everything included</small></span>
     <span class="chev" data-icon="chevron"></span>
   </button>
   <div class="panel" id="filter-panel" hidden>
+    <span class="label">Today includes</span><div class="chips" id="plan-chips"></div>
     <span class="label">Budget</span><div class="chips" id="cost-chips"></div>
+    <span class="label">Time</span><div class="chips" id="time-chips"></div>
     <span class="label">Where</span><div class="chips" id="place-chips"></div>
   </div>
   <button type="button" class="go" id="plan-go" disabled>Plan our day</button>
@@ -150,7 +202,7 @@ form.panel{gap:12px}
 <style>
 .hearts{display:flex;justify-content:center;gap:4px}
 .hearts button{width:46px;height:44px;color:var(--line)}
-.hearts button[aria-pressed="true"]{color:var(--pink)}
+.hearts button[aria-pressed="true"]{color:var(--mark)}
 .file{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .file input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 a.file{color:var(--text);text-decoration:none}
@@ -161,7 +213,7 @@ a.file{color:var(--text);text-decoration:none}
 .entry img{display:block;width:100%;max-height:280px;object-fit:cover}
 .entry-body{padding:14px 16px 16px}
 .entry-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.entry-hearts{display:flex;gap:2px;color:var(--pink)}
+.entry-hearts{display:flex;gap:2px;color:var(--mark)}
 .entry p{margin:8px 0 6px;white-space:pre-line;overflow-wrap:anywhere}
 .quiet{min-height:36px;color:var(--muted);font-size:13px;text-decoration:underline}
 </style>
@@ -184,7 +236,7 @@ a.file{color:var(--text);text-decoration:none}
 </section>
 
 <style>
-.ask{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:300px;padding:26px 24px;border-radius:36px;background:var(--grad);color:#fff;text-shadow:0 1px 10px rgba(40,20,90,.4)}
+.ask{display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:300px;padding:26px 24px;border-radius:36px;background:var(--grad);color:#fff;text-shadow:0 1px 10px rgba(20,10,40,.4)}
 .ask .label{color:#fff}
 .ask p{margin:0;font-size:30px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .ask.landed p{animation:none}
@@ -203,7 +255,8 @@ a.file{color:var(--text);text-decoration:none}
 <style>
 #add{flex-direction:column;gap:10px}
 .tags{display:flex;flex-wrap:wrap;gap:6px 14px}
-.tags>div{display:flex;gap:6px}
+.tags>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%}
+.tags .label{width:100%}
 #cat-panel{display:flex;flex-direction:column;gap:14px}
 #idea-list{list-style:none;margin:0;padding:6px 8px;background:var(--panel);border-radius:28px}
 #idea-list:empty{display:none}
@@ -214,7 +267,7 @@ a.file{color:var(--text);text-decoration:none}
 .idea-text{flex:1;min-width:0;text-align:left;padding:9px 10px;min-height:44px;overflow-wrap:anywhere}
 .idea-text small{display:block;color:var(--muted);font-size:12px}
 .del{flex:none;min-width:40px;height:40px;border-radius:99px;border:1.5px solid var(--line);color:var(--muted);font-weight:700;font-size:13px}
-.del[data-armed]{background:var(--violet);border-color:var(--violet);color:#fff;padding:0 12px}
+.del[data-armed]{background:var(--accent);border-color:var(--accent);color:#fff;padding:0 12px}
 .tools{border-top:1px solid var(--line);padding-top:14px;display:flex;flex-direction:column;gap:10px}
 #del-cat{color:var(--muted);text-decoration:underline;min-height:44px;font-size:14px}
 </style>
@@ -240,6 +293,29 @@ a.file{color:var(--text);text-decoration:none}
       <button type="button" id="del-cat">Delete this category</button>
     </div>
   </div>
+</section>
+
+<style>
+.top{display:flex;align-items:center;gap:8px}
+#count{flex:1;min-width:0}
+.gear{flex:none;width:44px;height:44px;background:var(--panel);border:0;color:var(--mark)}
+.head{display:flex;align-items:center;gap:12px}
+.head h2{margin:0}
+.swatches{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.swatch{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px 4px;border-radius:24px;border:2px solid transparent;font-size:13px}
+.swatch span{width:56px;height:56px;border-radius:50%}
+.swatch[aria-pressed="true"]{border-color:var(--accent);background:var(--raise)}
+</style>
+<section class="view" id="view-settings" hidden>
+  <div class="head"><button type="button" class="round" id="settings-back" aria-label="Back" data-icon="back"></button><h2>Settings</h2></div>
+  <div class="panel">
+    <span class="label">Light or dark</span>
+    <div class="chips" id="mode-chips"></div>
+  </div>
+  <div class="panel">
+    <span class="label">Theme</span>
+    <div class="swatches" id="theme-list"></div>
+  </div>
   <div class="panel" id="backup" hidden>
     <span class="label">Backup</span>
     <p class="hint">Everything is saved only on this phone, so keep a backup now and then.</p>
@@ -257,7 +333,7 @@ nav button{display:flex;flex-direction:column;align-items:center;justify-content
 nav button svg{width:25px;height:25px;stroke:url(#grad)}
 nav button::after{content:"";width:6px;height:6px;border-radius:50%}
 nav button[aria-current="page"]{color:var(--text)}
-nav button[aria-current="page"]::after{background:var(--violet)}
+nav button[aria-current="page"]::after{background:var(--accent)}
 #toast{z-index:6;position:fixed;left:18px;right:18px;bottom:96px;margin:auto;max-width:420px;background:var(--raise);border-radius:99px;padding:12px 18px;font-weight:700;text-align:center;box-shadow:0 10px 28px rgba(0,0,0,.4)}
 </style>
 <nav>
@@ -268,14 +344,14 @@ nav button[aria-current="page"]::after{background:var(--violet)}
   <button type="button" data-tab="ideas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg>Our ideas</button>
 </nav>
 <style>
-.sheet{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;background:rgba(27,23,46,.97)}
+.sheet{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:24px;background:var(--bg)}
 .toss{width:210px;height:210px;perspective:900px;cursor:pointer}
 .toss.up{animation:toss 1.8s ease-in-out}
 @keyframes toss{45%{transform:translateY(-110px) scale(1.12)}}
 .coin{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;transition:transform 1.8s cubic-bezier(.25,.6,.25,1)}
-.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;border:9px solid rgba(255,255,255,.35);font-size:44px;font-weight:800;color:#fff;text-shadow:0 2px 10px rgba(40,20,90,.45);backface-visibility:hidden;-webkit-backface-visibility:hidden}
-.heads{background:linear-gradient(150deg,#ffb3a1,#e06cb8)}
-.tails{background:linear-gradient(150deg,#9d7bff,#4f35c0);transform:rotateX(180deg)}
+.face{position:absolute;inset:0;display:grid;place-items:center;border-radius:50%;border:9px solid rgba(255,255,255,.35);font-size:44px;font-weight:800;color:#fff;text-shadow:0 2px 10px rgba(20,10,40,.45);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.heads{background:var(--c0)}
+.tails{background:var(--c3);transform:rotateX(180deg)}
 #coin-result{min-height:44px;margin:0;font-size:32px;font-weight:800}
 </style>
 <div class="sheet" id="coin-sheet" role="dialog" aria-modal="true" aria-label="Coin flip" hidden>
@@ -289,7 +365,13 @@ nav button[aria-current="page"]::after{background:var(--violet)}
 <script>
 // Saves everything on this phone, so the app works without any account.
 (() => {
-  const KEY = "dateapp-blank-data";
+  // Earlier copies kept two separate sets of saved data; open whichever was used last
+  const read = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const lastUsed = raw => { try { const d = JSON.parse(raw); return Math.max(1, ...[...Object.values(d.ideas || {}), ...Object.values(d.journal || {})].map(x => Number(x.at) || 0)); } catch { return 0; } };
+  const blank = /blank\.html$/.test(location.pathname) || lastUsed(read("dateapp-blank-data")) > lastUsed(read("dateapp-data"));
+  const KEY = blank ? "dateapp-blank-data" : "dateapp-data";
+  const STORE = blank ? "dateapp-blank" : "dateapp";
+  const PREFIX = blank ? "b2-" : "a2-";
   const SEED = {"cats":{"activity":{"color":1,"name":"Activity","order":20},"breakfast":{"color":0,"name":"Breakfast","order":10},"dinner":{"color":4,"name":"Dinner","order":50},"lounging":{"color":3,"name":"Lounging","order":40},"lunch":{"color":2,"name":"Lunch","order":30},"sweet":{"color":5,"name":"Sweet treat","order":60}},"ideas":{},"state":{},"journal":{}};
   const metadata = { fromCache: false };
   const copy = v => JSON.parse(JSON.stringify(v));
@@ -354,7 +436,7 @@ nav button[aria-current="page"]::after{background:var(--violet)}
   // Photos are too big for localStorage, so they go in IndexedDB
   let opened;
   const base = () => opened || (opened = new Promise((done, fail) => {
-    const request = indexedDB.open("dateapp-blank", 1);
+    const request = indexedDB.open(STORE, 1);
     request.onupgradeneeded = () => request.result.createObjectStore("photos");
     request.onsuccess = () => done(request.result);
     request.onerror = () => { opened = null; fail(request.error); };
@@ -389,6 +471,7 @@ nav button[aria-current="page"]::after{background:var(--violet)}
     reader.readAsDataURL(blob);
   });
   window.dateApp = {
+    prefix: PREFIX,
     async photoURL(id) {
       if (!urls.has(id)) {
         const blob = await getPhoto(id);
@@ -413,7 +496,7 @@ nav button[aria-current="page"]::after{background:var(--violet)}
         if (String(url).startsWith("data:image/")) await putPhoto(id, await (await fetch(url)).blob());
       }
       localStorage.setItem(KEY, JSON.stringify(file.data));
-      for (const k of ["b2-cache", "b2-state", "b2-next", "b2-asked", "b2-asking"]) localStorage.removeItem(k);
+      for (const k of ["cache", "state", "next", "asked", "asking"]) localStorage.removeItem(PREFIX + k);
     }
   };
   window.claude = { use: async name => name === "db" ? db : name === "assets" ? assets : null };
@@ -444,35 +527,51 @@ const UI = {
   calendar: '<rect x="4" y="5" width="16" height="15" rx="4"/><path d="M8 3v4M16 3v4M4 10h16"/>',
   sliders: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>',
   chevron: '<path d="m9 6 6 6-6 6"/>',
+  gear: '<circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2.200"/><path d="M12 2.500V6M12 18v3.500M2.500 12H6M18 12h3.500M5.300 5.300l2.500 2.500M16.200 16.200l2.500 2.500M18.700 5.300l-2.500 2.500M7.800 16.200l-2.500 2.500"/>',
+  back: '<path d="m15 6-6 6 6 6"/>',
   coin: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4.500"/>'
 };
 const icon = id => svg(Object.hasOwn(PATHS, id) ? PATHS[id] : PATHS.other, 24);
-const GRADS = [["#ffb3a1","#e06cb8"],["#ff9ccc","#8f5cf5"],["#c79bff","#6a4cf0"],["#9d8cff","#4a40cc"],["#ffc2b0","#a056e0"],["#f48fd0","#6438c8"]];
-const colorOf = c => { const [a, b] = GRADS[Math.abs(Math.trunc(Number(c.color) || 0)) % 6]; return `--g:linear-gradient(150deg,${a},${b})`; };
+const colorOf = c => `--g:var(--c${Math.abs(Math.trunc(Number(c.color) || 0)) % 6})`;
 
 const QUEST = { id: "quest", name: "Side quest", color: 0 };
 const QUESTION = { id: "question", name: "Questions", color: 1 };
 const special = id => id === "quest" || id === "question";
-const COSTS = [["free", "Free"], ["cheap", "Cheap"], ["fancy", "Fancy"]];
+const COSTS = [["free", "Free"], ["cheap", "Cheap"], ["moderate", "Moderate"], ["fancy", "Fancy"]];
+const TIMES = [["1h", "Under 1 hr"], ["3h", "1–3 hrs"], ["5h", "3–5 hrs"], ["day", "All day"]];
 const PLACES = [["in", "Stay in"], ["out", "Go out"]];
 
 /* ---------- what the app remembers ---------- */
+const PREFIX = (window.dateApp && window.dateApp.prefix) || "a2-";
+const named = key => key.replace(/^a2-/, PREFIX);
 const local = {
-  get(key, fallback) { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
-  set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} }
+  get(key, fallback) { try { return JSON.parse(localStorage.getItem(named(key))) ?? fallback; } catch { return fallback; } },
+  set(key, value) { try { localStorage.setItem(named(key), JSON.stringify(value)); } catch {} }
 };
+// Filters remember what is switched off, so a newly added option starts switched on
+const BEFORE = { costs: ["free", "cheap", "fancy"], times: [], places: ["in", "out"] };
+function switchedOn(key, list) {
+  const old = local.get("a2-" + key, null);
+  // Moderate is new: leave it on only for someone who had both neighbors on
+  const gone = old ? BEFORE[key].filter(v => !old.includes(v)) : [];
+  if (key === "costs" && (gone.includes("cheap") || gone.includes("fancy"))) gone.push("moderate");
+  const off = local.get(`a2-${key}-off`, gone);
+  const on = list.map(x => x[0]).filter(v => !off.includes(v));
+  return on.length ? on : list.map(x => x[0]);
+}
 const cleanDay = d => ({ plan: { ...(d && d.plan) }, locked: [...((d && d.locked) || [])] });
 const stable = v => JSON.stringify(v, (k, x) => x && typeof x === "object" && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort()) : x);
 
-const cache = local.get("b2-cache", { cats: [], ideas: [] });
+const cache = local.get("a2-cache", { cats: [], ideas: [] });
 const S = {
   cats: cache.cats, ideas: cache.ideas, journal: [],
-  today: cleanDay(local.get("b2-state", { plan: local.get("b2-plan", {}) })),
-  next: local.get("b2-next", null),
-  off: local.get("b2-off", []),
-  costs: local.get("b2-costs", COSTS.map(c => c[0])),
-  places: local.get("b2-places", PLACES.map(p => p[0])),
-  quick: local.get("b2-quick", null),
+  today: cleanDay(local.get("a2-state", { plan: local.get("a2-plan", {}) })),
+  next: local.get("a2-next", null),
+  off: local.get("a2-off", []),
+  costs: switchedOn("costs", COSTS),
+  times: switchedOn("times", TIMES),
+  places: switchedOn("places", PLACES),
+  quick: local.get("a2-quick", null),
   tab: "plan", ideaCat: null
 };
 
@@ -480,7 +579,7 @@ let db = null, assets = null;
 let ready = false;       // lists and today's plan have been read from storage
 let offline = false;     // storage isn't available in this view
 let editing = null, renameFor = null, armedCat = null;
-const addTags = { cost: null, place: null };
+const addTags = { cost: null, time: null, place: null };
 
 function el(tag, props = {}, ...kids) {
   const node = document.createElement(tag);
@@ -513,7 +612,7 @@ async function save(work) {
 
 // Today's plan is saved one write at a time
 let dirty = false, writing = false;
-function changed() { local.set("b2-state", S.today); dirty = true; flush(); }
+function changed() { local.set("a2-state", S.today); dirty = true; flush(); }
 async function flush() {
   if (writing || !ready || !dirty) return;
   writing = true;
@@ -527,7 +626,7 @@ async function flush() {
 /* ---------- ideas and drawing ---------- */
 const ideasIn = cat => S.ideas.filter(i => i.cat === cat);
 const findIdea = id => S.ideas.find(i => i.id === id);
-const fits = i => i.cat === "quest" || ((!i.cost || S.costs.includes(i.cost)) && (!i.place || S.places.includes(i.place)));
+const fits = i => i.cat === "quest" || ((!i.cost || S.costs.includes(i.cost)) && (!i.time || S.times.includes(i.time)) && (!i.place || S.places.includes(i.place)));
 const poolFor = cat => ideasIn(cat).filter(fits);
 
 function draw(cat, previous) {
@@ -598,11 +697,14 @@ function redraw(id) {
   S.today.locked = without(S.today.locked, id);
 }
 
-function filterSummary() {
-  const names = (list, chosen) => list.filter(x => chosen.includes(x[0])).map(x => x[1]);
-  const money = S.costs.length === COSTS.length ? "Any budget" : names(COSTS, S.costs).join(" or ");
-  const where = S.places.length === PLACES.length ? "in or out" : names(PLACES, S.places)[0].toLowerCase();
-  return `${money}, ${where}`;
+function filterSummary(withCats) {
+  const names = (list, chosen) => list.filter(x => chosen.includes(x[0])).map(x => x[1]).join(" or ");
+  const parts = [], total = S.cats.length + 1;
+  if (withCats && chosenCats().length < total) parts.push(`${chosenCats().length} of ${total} categories`);
+  if (S.costs.length < COSTS.length) parts.push(names(COSTS, S.costs));
+  if (S.times.length < TIMES.length) parts.push(names(TIMES, S.times));
+  if (S.places.length < PLACES.length) parts.push(names(PLACES, S.places));
+  return parts.join(" · ") || "Everything included";
 }
 
 function filterChips(box, list, key) {
@@ -611,7 +713,7 @@ function filterChips(box, list, key) {
     return el("button", { type: "button", className: "chip", textContent: label, "aria-pressed": String(on), onclick: () => {
       if (on && S[key].length === 1) { toast("Keep at least one on"); return; }
       S[key] = on ? without(S[key], value) : [...S[key], value];
-      local.set("b2-" + key, S[key]);
+      local.set(`a2-${key}-off`, list.map(x => x[0]).filter(v => !S[key].includes(v)));
       renderPlan();
       renderQuick(false);
     } });
@@ -624,12 +726,13 @@ function renderPlan(spinning = []) {
     const on = !S.off.includes(c.id);
     return el("button", { type: "button", className: "chip", textContent: c.name, "aria-pressed": String(on), onclick: () => {
       S.off = on ? [...S.off, c.id] : without(S.off, c.id);
-      local.set("b2-off", S.off);
+      local.set("a2-off", S.off);
       renderPlan();
     } });
   }));
-  $("filter-summary").textContent = filterSummary();
+  $("filter-summary").textContent = filterSummary(true);
   filterChips("cost-chips", COSTS, "costs");
+  filterChips("time-chips", TIMES, "times");
   filterChips("place-chips", PLACES, "places");
 
   const chosen = chosenCats();
@@ -711,7 +814,7 @@ function renderCount() {
     box.className = "row";
     box.replaceChildren(
       el("span", { className: "orb", html: svg(UI.calendar) }),
-      lines("Next date", "Not picked yet"),
+      lines("Next date", "Not set"),
       el("button", { type: "button", className: "small", textContent: "Pick a day", onclick: openDateForm }));
     return;
   }
@@ -727,7 +830,7 @@ function renderCount() {
 async function setNext(day) {
   if (!ready) { toast("Still connecting. Try again in a moment."); return; }
   S.next = day;
-  local.set("b2-next", day);
+  local.set("a2-next", day);
   renderCount();
   $("date-form").hidden = true;
   await save(() => day ? db.doc("state/next").set({ date: day }) : db.doc("state/next").delete());
@@ -740,7 +843,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) rend
 function pick(catId) {
   const previous = S.quick && S.quick.cat === catId ? S.quick.idea : null;
   S.quick = { cat: catId, idea: draw(catId, previous) };
-  local.set("b2-quick", S.quick);
+  local.set("a2-quick", S.quick);
   renderQuick(true);
   $("main").scrollTo({ top: 0, behavior: calm ? "auto" : "smooth" });
 }
@@ -754,9 +857,9 @@ function renderQuick(animate) {
   } else {
     $("quick-result").replaceChildren(el("p", { className: "hint", textContent: "Tap a category and we'll choose for you" }));
   }
-  const filtered = S.costs.length < COSTS.length || S.places.length < PLACES.length;
+  const filtered = S.costs.length < COSTS.length || S.times.length < TIMES.length || S.places.length < PLACES.length;
   $("quick-filters").hidden = !filtered;
-  $("quick-filters").textContent = `Filters on: ${filterSummary()}`;
+  $("quick-filters").textContent = `Filters on: ${filterSummary(false)}`;
   $("quick-grid").replaceChildren(...S.cats.map(c => {
     const n = poolFor(c.id).length;
     const tile = el("button", { type: "button", className: "tile", "aria-pressed": String(current === c), "aria-label": `${c.name}, ${n} ideas`, onclick: () => pick(c.id) });
@@ -888,8 +991,8 @@ function renderJournal() {
 }
 
 /* ---------- questions ---------- */
-let asked = local.get("b2-asked", []);
-let asking = local.get("b2-asking", null);
+let asked = local.get("a2-asked", []);
+let asking = local.get("a2-asking", null);
 
 function nextQuestion() {
   const all = ideasIn("question");
@@ -899,8 +1002,8 @@ function nextQuestion() {
   if (!pool.length) { asked = []; pool = all.length > 1 ? all.filter(q => q.id !== asking) : all; }
   asking = pool[Math.floor(Math.random() * pool.length)].id;
   asked.push(asking);
-  local.set("b2-asked", asked);
-  local.set("b2-asking", asking);
+  local.set("a2-asked", asked);
+  local.set("a2-asking", asking);
   renderQuestions();
   const card = $("q-card");
   card.classList.remove("landed");
@@ -938,6 +1041,25 @@ $("coin-open").onclick = () => { $("coin-sheet").hidden = false; $("coin-result"
 $("coin-close").onclick = () => { $("coin-sheet").hidden = true; };
 $("coin-flip").onclick = $("toss").onclick = flipCoin;
 
+/* ---------- settings ---------- */
+function renderSettings() {
+  $("mode-chips").replaceChildren(...[["light", "Light"], ["dark", "Dark"], ["auto", "Match phone"]].map(([mode, label]) =>
+    el("button", { type: "button", className: "chip", textContent: label, "aria-pressed": String(look.mode === mode), onclick: () => setLook({ mode }) })));
+  $("theme-list").replaceChildren(...Object.entries(THEMES).map(([theme, { name, grad }]) => {
+    const [a, b, c, d] = grad.split(" ");
+    return el("button", { type: "button", className: "swatch", "aria-pressed": String(look.theme === theme), onclick: () => setLook({ theme }) },
+      el("span", { style: `background:linear-gradient(165deg,${a},${b} 30%,${c} 68%,${d})` }), el("b", { textContent: name }));
+  }));
+}
+function setLook(change) {
+  Object.assign(look, change);
+  try { localStorage.setItem("dp-look", JSON.stringify(look)); } catch {}
+  applyLook();
+  renderSettings();
+}
+$("settings-open").onclick = () => show("settings");
+$("settings-back").onclick = () => show("plan");
+
 /* ---------- backup (phone-only version) ---------- */
 if (window.dateApp) {
   $("backup").hidden = false;
@@ -962,19 +1084,19 @@ if (window.dateApp) {
 /* ---------- editing the lists ---------- */
 function tagPicker(tags) {
   const box = el("div", { className: "tags" });
-  const paint = () => box.replaceChildren(...[["cost", COSTS], ["place", PLACES]].map(([key, list]) =>
-    el("div", {}, ...list.map(([value, label]) => {
+  const paint = () => box.replaceChildren(...[["cost", "Budget", COSTS], ["time", "Time", TIMES], ["place", "Where", PLACES]].map(([key, title, list]) =>
+    el("div", { role: "group", "aria-label": title }, el("span", { className: "label", textContent: title }), ...list.map(([value, label]) => {
       const on = tags[key] === value;
       return el("button", { type: "button", className: "chip mini", textContent: label, "aria-pressed": String(on), onclick: () => { tags[key] = on ? null : value; paint(); } });
     }))));
   paint();
   return box;
 }
-const tagText = i => [(COSTS.find(c => c[0] === i.cost) || [])[1], (PLACES.find(p => p[0] === i.place) || [])[1]].filter(Boolean).join(", ");
+const tagText = i => [[COSTS, i.cost], [TIMES, i.time], [PLACES, i.place]].map(([list, v]) => (list.find(x => x[0] === v) || [])[1]).filter(Boolean).join(", ");
 
 function ideaRow(idea) {
   if (editing === idea.id) {
-    const tags = { cost: idea.cost || null, place: idea.place || null };
+    const tags = { cost: idea.cost || null, time: idea.time || null, place: idea.place || null };
     const input = el("input", { className: "field", id: "edit-input", value: idea.text, maxLength: 140, "aria-label": "Idea" });
     const done = () => { editing = null; renderIdeas(); };
     const form = el("form", {}, input);
@@ -1083,14 +1205,14 @@ $("del-cat").onclick = async () => {
 /* ---------- tabs and startup ---------- */
 function show(tab) {
   S.tab = tab;
-  for (const name of ["plan", "quick", "questions", "journal", "ideas"]) $("view-" + name).hidden = name !== tab;
+  for (const name of ["plan", "quick", "questions", "journal", "ideas", "settings"]) $("view-" + name).hidden = name !== tab;
   document.querySelectorAll("nav button").forEach(b => b.setAttribute("aria-current", b.dataset.tab === tab ? "page" : "false"));
   $("main").scrollTop = 0;
 }
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => show(b.dataset.tab));
 document.querySelectorAll("[data-icon]").forEach(n => n.innerHTML = svg(UI[n.dataset.icon]));
 
-function renderAll() { renderCount(); renderPlan(); renderQuick(false); renderQuestions(); renderIdeas(); renderJournal(); }
+function renderAll() { renderCount(); renderPlan(); renderQuick(false); renderQuestions(); renderIdeas(); renderJournal(); renderSettings(); }
 
 async function connect() {
   const status = text => $("status").textContent = text;
@@ -1120,7 +1242,7 @@ async function connect() {
       if (snap.empty && snap.metadata.fromCache) return;
       S[name] = snap.docs.map(d => ({ ...d.data(), id: d.id }));
       S.cats.sort((a, b) => (a.order || 0) - (b.order || 0));
-      local.set("b2-cache", { cats: S.cats, ideas: S.ideas });
+      local.set("a2-cache", { cats: S.cats, ideas: S.ideas });
       if (!snap.metadata.fromCache) loaded[name] = true;
       check();
       renderAll();
@@ -1132,7 +1254,7 @@ async function connect() {
       const incoming = cleanDay(snap.data());
       if (stable(incoming) !== stable(S.today)) {
         S.today = incoming;
-        local.set("b2-state", S.today);
+        local.set("a2-state", S.today);
         renderPlan();
       }
     }
@@ -1142,7 +1264,7 @@ async function connect() {
   db.doc("state/next").onSnapshot(snap => {
     if (!snap.exists && snap.metadata.fromCache) return;
     S.next = snap.exists ? snap.data().date : null;
-    local.set("b2-next", S.next);
+    local.set("a2-next", S.next);
     renderCount();
   }, lost);
   db.collection("journal").onSnapshot(snap => {
